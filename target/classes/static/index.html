@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>home page</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- <h1>Hello World!</h1> -->
+     <div class="navbar">
+        <a href="gitpulse.html" target="_blank">gitpulse</a>
+        <a href="https://github.com/" target="_blank">Github</a>
+        <a href="codeforces-stats.html" target="_blank">code forces</a>
+        <a href="ask-gemini.html" target="_blank">askgemini</a>
+        <a href="leetcode-stats.html" target="_blank">leetcode</a>
+        <a href="autosuggest.html" target="_blank">autosuggest</a>
+        
+     </div>
+
+     <div class="page">
+        <div class="card" id="card">
+            <div class="photo-wrap">
+                <img id="user-image" src="john.png" alt="image not found">
+            </div>
+
+            <div class="details">
+                <div class="info" id="info">
+                    <h3 id="user-name">John Doe</h3>
+                    <p id="user-gender">Male</p>
+                </div>
+
+                <div class="actions" id="actions">
+                    <button id="toggle-btn" onclick="toggleUser()">Toggle User</button>
+                    <button id="random-btn" onclick="randomUser()">Random User</button>
+                </div>
+            </div>
+        </div>
+     </div>
+    <script src="index.js"></script>
+</body>
+</html>
