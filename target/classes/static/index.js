@@ -132,17 +132,20 @@ async function randomUser(){
 
     await ensurePool(20);
 
-    var reelPhotos = pool.length > 1
-        ? pool.map(function(u){ return u.photo; })
-        : [users[0].img, users[1].img, users[0].img, users[1].img];
+    var target, reelPhotos;
+    if (pool.length > 0) {
+        poolIndex = (poolIndex + 1) % pool.length;
+        target = pool[poolIndex];
+        reelPhotos = pool.map(function(u){ return u.photo; });
+    } else {
+        // offline fallback - pick one of the two local users up front
+        var localId = Math.round(Math.random());
+        target = { photo: users[localId].img, name: users[localId].name, gender: users[localId].gender };
+        reelPhotos = [users[0].img, users[1].img];
+    }
 
-    spin(reelPhotos, 0, 55, function(){
-        if (pool.length > 0) {
-            poolIndex = (poolIndex + 1) % pool.length;
-            landFinal(pool[poolIndex]);
-        } else {
-            landFinal(null);
-        }
+    spin(reelPhotos, 0, 55, target.photo, function(){
+        landFinal(target);
     });
 }
 
@@ -150,16 +153,20 @@ async function randomUser(){
 // then geometrically slows down each step until it crosses ~420ms - that
 // deceleration is what reads as "landing" rather than just stopping abruptly.
 // a tick sound plays on every swap, getting lower and quieter as it slows down.
-function spin(photos, i, delay, done){
-    els.img.src = photos[i % photos.length];
+function spin(photos, i, delay, finalPhoto, done){
+    var next = delay * 1.18;
+    var landing = next >= 420;
+
+    // on the very last frame, show the exact photo landFinal() is about to
+    // display - never a random reel photo - so there's no swap at the end
+    els.img.src = landing ? finalPhoto : photos[i % photos.length];
 
     var speedFraction = Math.max(0, Math.min(1, 1 - (delay - 55) / (420 - 55))); // 1 = fast, 0 = slow
     playTick(500 + speedFraction * 500, 0.05 + speedFraction * 0.07);
 
-    var next = delay * 1.18;
-    if (next < 420) {
+    if (!landing) {
         if (next > 180) els.img.classList.remove("spin-fast");
-        setTimeout(function(){ spin(photos, i + 1, next, done); }, delay);
+        setTimeout(function(){ spin(photos, i + 1, next, finalPhoto, done); }, delay);
     } else {
         setTimeout(done, delay);
     }
@@ -167,17 +174,9 @@ function spin(photos, i, delay, done){
 
 function landFinal(user){
     els.img.classList.remove("spin-fast");
-
-    if (user) {
-        els.img.src = user.photo;
-        els.name.textContent = user.name;
-        els.gender.textContent = user.gender;
-    } else {
-        id = Math.round(Math.random());
-        els.img.src = users[id].img;
-        els.name.textContent = users[id].name;
-        els.gender.textContent = users[id].gender;
-    }
+    els.img.src = user.photo;
+    els.name.textContent = user.name;
+    els.gender.textContent = user.gender;
 
     // switch to the horizontal "landed" layout and fade info/buttons back in
     // all at once - CSS transitions handle the timing, no artificial delay
